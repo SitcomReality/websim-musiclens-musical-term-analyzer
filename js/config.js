@@ -4,7 +4,8 @@ export const CONFIG = {
   llm: {
     maxTokens: 1000,
     temperature: 0.7,
-    systemPrompt: "You are an expert musicologist who provides detailed analysis of musical styles, genres, and characteristics."
+    systemPrompt: "You are an expert musicologist who provides detailed analysis of musical styles, genres, and characteristics.",
+    modelName: "gpt-4-turbo"
   },
   
   // UI Configuration
@@ -31,4 +32,3 @@ export const CONFIG = {
     "Cultural Influences"
   ]
 };
-
