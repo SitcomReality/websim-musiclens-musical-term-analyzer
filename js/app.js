@@ -29,7 +29,8 @@ const app = createApp({
       showDefinitionHistory: false,
       sharedSearches: [],
       displayedSuggestions: [],
-      suggestionRotationInterval: null
+      suggestionRotationInterval: null,
+      recentlyUsedSuggestionIds: [] // Track recently used suggestion IDs
     };
   },
   
@@ -272,6 +273,9 @@ const app = createApp({
           animationState: 'visible',
           style: { top: `${i * 40}px` } // Position each suggestion
         }));
+        
+      // Track the IDs of the displayed suggestions
+      this.recentlyUsedSuggestionIds = this.displayedSuggestions.map(s => s.id);
     },
     
     startSuggestionRotation() {
@@ -291,18 +295,26 @@ const app = createApp({
       
       // Mark the oldest suggestion for removal
       const oldestIndex = 0; // We'll always remove the first one for consistent animation
+      const removedId = this.displayedSuggestions[oldestIndex].id;
       this.displayedSuggestions[oldestIndex].animationState = 'leaving';
       
-      // Find a new suggestion that isn't currently displayed
+      // Find a new suggestion that isn't currently displayed or recently used
       const currentIds = this.displayedSuggestions.map(s => s.id);
-      const availableSuggestions = this.sharedSearches.filter(s => !currentIds.includes(s.id));
+      const availableSuggestions = this.sharedSearches.filter(s => 
+        !currentIds.includes(s.id) && !this.recentlyUsedSuggestionIds.includes(s.id)
+      );
       
-      if (availableSuggestions.length === 0) return;
+      // If no suggestions are available that haven't been recently used, fall back to any that aren't currently displayed
+      let candidateSuggestions = availableSuggestions.length > 0 ? 
+        availableSuggestions : 
+        this.sharedSearches.filter(s => !currentIds.includes(s.id));
+      
+      if (candidateSuggestions.length === 0) return;
       
       // Randomly select a new suggestion
-      const randomIndex = Math.floor(Math.random() * availableSuggestions.length);
+      const randomIndex = Math.floor(Math.random() * candidateSuggestions.length);
       const newSuggestion = {
-        ...availableSuggestions[randomIndex],
+        ...candidateSuggestions[randomIndex],
         animationState: 'entering'
       };
       
@@ -315,6 +327,17 @@ const app = createApp({
       // Add the new suggestion at the bottom position
       const newIndex = positionedSuggestions.length;
       newSuggestion.style = { top: `${newIndex * 40}px` };
+      
+      // Update the recently used suggestions list
+      this.recentlyUsedSuggestionIds = [
+        ...this.recentlyUsedSuggestionIds.filter(id => id !== removedId),
+        newSuggestion.id
+      ];
+      
+      // Keep only the 4 most recent suggestion IDs
+      if (this.recentlyUsedSuggestionIds.length > 4) {
+        this.recentlyUsedSuggestionIds = this.recentlyUsedSuggestionIds.slice(-4);
+      }
       
       // Add the new suggestion
       setTimeout(() => {
