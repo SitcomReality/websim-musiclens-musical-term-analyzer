@@ -318,7 +318,7 @@ button:disabled {
 /* History Panel */
 .history-panel {
   position: fixed;
-  top: 70px;
+  top: 120px;
   right: 20px;
   width: 350px;
   max-height: 80vh;
@@ -406,7 +406,7 @@ button:disabled {
 /* Definition History Panel */
 .definition-history-panel {
   position: fixed;
-  top: 70px;
+  top: 120px;
   right: 20px;
   width: 350px;
   max-height: 80vh;
