@@ -15,6 +15,10 @@
 </head>
 <body>
   <div id="app">
+    <div class="fixed-menu">
+      <button @click="toggleTheme" class="theme-toggle">Toggle Dark Mode</button>
+    </div>
+    
     <header>
       <h1>MusicLens</h1>
       <p class="tagline">Decode the musical characteristics of anything you can imagine</p>
@@ -89,7 +93,6 @@
 
     <footer>
       <p>MusicLens helps you understand the musical characteristics of any concept or idea.</p>
-      <button @click="toggleTheme" class="theme-toggle">Toggle Dark Mode</button>
     </footer>
   </div>
 
