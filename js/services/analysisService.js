@@ -156,24 +156,23 @@ function generateCommentary(query) {
   
   // Check for nonsensical or made-up queries
   if (/^[a-z]{5,}$/.test(lowerQuery) && !commonWords.includes(lowerQuery)) {
-    return "I'm not familiar with this term. If it's a band, song, or musical concept I haven't encountered, I've created a musical profile based on what this word suggests sonically.";
+    return "If that's a real thing - like a band, song, or musical concept I haven't heard of - it's not in my training data. I've created a musical profile based on what this word suggests sonically.";
   }
   
   // Check for non-musical queries
   if (nonMusicalQueries.some(term => lowerQuery.includes(term))) {
-    return "This isn't a conventional musical query, but I've interpreted it as a sonic concept and created a musical profile that might capture its essence.";
+    return "That's not typically a musical request, but I've decided to humor you! I've translated this into sonic characteristics that might capture its essence if it were a musical piece.";
   }
   
   // Ambiguous queries
   if (ambiguousTerms.some(term => lowerQuery.includes(term))) {
-    return "This could refer to several different musical entities. I've based my analysis on the most likely interpretation, but you can clarify if you meant something specific.";
+    return `"${query}" could refer to several different musical entities. I've based my analysis on the most likely interpretation, but you can clarify if you meant something specific like the band, the song, or another meaning.`;
   }
   
   // Default commentary
-  return "Here's a musical analysis that captures the essential characteristics and elements that define this sound.";
+  return `I've analyzed "${query}" and identified these musical characteristics. If this isn't what you expected, try being more specific with your query.`;
 }
 
-// Lists for determining commentary
 const commonWords = ["music", "song", "band", "album", "artist", "sound", "genre", "pop", "rock", "jazz", "hip", "hop"];
 
 const nonMusicalQueries = ["lol", "dropped", "kid", "ice cream", "coffee", "beach", "mountain", "tree", "cat", "dog"];
