@@ -302,23 +302,43 @@ button:disabled {
   background-color: var(--card-color);
   border-radius: var(--border-radius);
   box-shadow: var(--box-shadow);
-  padding: 0.5rem;
+  padding: 0.3rem;
   z-index: 90;
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  flex-direction: row;
+  gap: 0.3rem;
 }
 
 .fixed-menu button {
-  width: 100%;
+  width: auto;
   border-radius: var(--border-radius);
-  padding: 0.75rem;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+/* Theme toggle button */
+.menu-button {
+  margin-top: 0;
+  padding: 0.5rem 1rem;
+  border-radius: var(--border-radius);
+  background-color: var(--card-color);
+  color: var(--text-primary);
+  border: 1px solid var(--text-secondary);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all var(--transition-speed);
+}
+
+.menu-button:hover {
+  background-color: var(--primary-color);
+  color: white;
+  border-color: var(--primary-color);
 }
 
 /* History Panel */
 .history-panel {
   position: fixed;
-  top: 120px;
+  top: 70px;
   right: 20px;
   width: 350px;
   max-height: 80vh;
@@ -406,7 +426,7 @@ button:disabled {
 /* Definition History Panel */
 .definition-history-panel {
   position: fixed;
-  top: 120px;
+  top: 70px;
   right: 20px;
   width: 350px;
   max-height: 80vh;
@@ -457,25 +477,6 @@ button:disabled {
   color: var(--text-secondary);
   text-align: right;
   margin-top: 0.25rem;
-}
-
-/* Theme toggle button */
-.theme-toggle {
-  margin-top: 0;
-  padding: 0.5rem 1rem;
-  border-radius: var(--border-radius);
-  background-color: var(--card-color);
-  color: var(--text-primary);
-  border: 1px solid var(--text-secondary);
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: all var(--transition-speed);
-}
-
-.theme-toggle:hover {
-  background-color: var(--primary-color);
-  color: white;
-  border-color: var(--primary-color);
 }
 
 /* Modal */

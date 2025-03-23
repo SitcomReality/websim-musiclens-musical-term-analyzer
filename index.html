@@ -16,9 +16,9 @@
 <body>
   <div id="app">
     <div class="fixed-menu">
-      <button @click="toggleTheme" class="theme-toggle">Toggle Dark Mode</button>
-      <button @click="toggleHistory" class="theme-toggle">{{ showHistory ? 'Hide Search History' : 'Show Search History' }}</button>
-      <button @click="toggleDefinitionHistory" class="theme-toggle">{{ showDefinitionHistory ? 'Hide Term History' : 'Show Term History' }}</button>
+      <button @click="toggleTheme" class="menu-button">Dark Mode</button>
+      <button @click="toggleHistory" class="menu-button">{{ showHistory ? 'History ✓' : 'History' }}</button>
+      <button @click="toggleDefinitionHistory" class="menu-button">{{ showDefinitionHistory ? 'Terms ✓' : 'Terms' }}</button>
     </div>
     
     <div class="history-panel" :class="{ hidden: !showHistory }">
