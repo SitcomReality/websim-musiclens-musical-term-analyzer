@@ -1,0 +1,30 @@
+/* This file contains theme variables and can be used to implement light/dark mode */
+:root {
+  /* These variables are provided for future theme extension */
+  --theme-transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Light Theme (Default) */
+.light-theme {
+  --primary-color: #6200ea;
+  --primary-light: #9d46ff;
+  --primary-dark: #0a00b6;
+  --secondary-color: #03dac6;
+  --text-primary: #212121;
+  --text-secondary: #757575;
+  --background-color: #f5f5f7;
+  --card-color: #ffffff;
+}
+
+/* Dark Theme */
+.dark-theme {
+  --primary-color: #bb86fc;
+  --primary-light: #e2b9ff;
+  --primary-dark: #8858c8;
+  --secondary-color: #03dac6;
+  --text-primary: #f5f5f7;
+  --text-secondary: #b0b0b0;
+  --background-color: #121212;
+  --card-color: #1e1e1e;
+}
+

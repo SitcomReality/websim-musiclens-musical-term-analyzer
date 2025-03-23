@@ -1,0 +1,34 @@
+// Configuration settings for the application
+export const CONFIG = {
+  // LLM-related settings
+  llm: {
+    maxTokens: 1000,
+    temperature: 0.7,
+    systemPrompt: "You are an expert musicologist who provides detailed analysis of musical styles, genres, and characteristics."
+  },
+  
+  // UI Configuration
+  ui: {
+    maxCategories: 8,
+    maxTermsPerCategory: 15,
+    defaultExamples: [
+      "The Beatles",
+      "Taylor Swift - 1989",
+      "Kendrick Lamar - To Pimp a Butterfly",
+      "Miles Davis - Kind of Blue"
+    ]
+  },
+  
+  // Default categories to organize music terms
+  defaultCategories: [
+    "Genres & Subgenres",
+    "Production Techniques",
+    "Instruments & Timbre",
+    "Rhythm & Tempo",
+    "Melody & Harmony",
+    "Vocal Characteristics",
+    "Lyrical Themes",
+    "Cultural Influences"
+  ]
+};
+
