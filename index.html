@@ -23,8 +23,13 @@
     
     <div class="suggestion-panel">
       <h4>Try searching for:</h4>
-      <div class="suggestion-content" @click="useSuggestion">
-        {{ currentSuggestion }}
+      <div class="suggestions-container">
+        <div v-for="suggestion in displayedSuggestions" 
+             :key="suggestion.id"
+             :class="['suggestion-content', suggestion.animationState]"
+             @click="useSuggestion(suggestion)">
+          {{ suggestion.query }}
+        </div>
       </div>
       <div class="suggestion-info">
         From the community's recent searches

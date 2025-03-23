@@ -28,7 +28,7 @@ const app = createApp({
       definitionHistory: [],
       showDefinitionHistory: false,
       sharedSearches: [],
-      currentSuggestionIndex: 0,
+      displayedSuggestions: [],
       suggestionRotationInterval: null
     };
   },
@@ -40,7 +40,7 @@ const app = createApp({
     
     currentSuggestion() {
       if (this.sharedSearches.length === 0) return "Try searching for an artist, movie, concept, or anything!";
-      return this.sharedSearches[this.currentSuggestionIndex].query;
+      return this.sharedSearches[0].query;
     }
   },
   
@@ -246,7 +246,29 @@ const app = createApp({
         this.sharedSearches = searches.sort((a, b) => 
           new Date(b.created_at) - new Date(a.created_at)
         ).slice(0, CONFIG.ui.maxSharedSearches);
+        
+        // Initialize displayed suggestions if needed
+        if (this.displayedSuggestions.length === 0 && this.sharedSearches.length > 0) {
+          this.initializeDisplayedSuggestions();
+        }
       });
+    },
+    
+    initializeDisplayedSuggestions() {
+      // Make a copy of shared searches to shuffle
+      const shuffled = [...this.sharedSearches];
+      
+      // Fisher-Yates shuffle algorithm
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      
+      // Take first 3 or as many as available
+      this.displayedSuggestions = shuffled.slice(0, Math.min(3, shuffled.length)).map(s => ({
+        ...s,
+        animationState: 'visible'
+      }));
     },
     
     startSuggestionRotation() {
@@ -257,17 +279,49 @@ const app = createApp({
       
       // Set up rotation
       this.suggestionRotationInterval = setInterval(() => {
-        if (this.sharedSearches.length > 0) {
-          this.currentSuggestionIndex = (this.currentSuggestionIndex + 1) % this.sharedSearches.length;
-        }
+        this.rotateSuggestions();
       }, CONFIG.ui.suggestionRotationInterval);
     },
     
-    useSuggestion() {
-      if (this.sharedSearches.length > 0) {
-        this.searchQuery = this.currentSuggestion;
-        this.analyzeMusic();
-      }
+    rotateSuggestions() {
+      if (this.sharedSearches.length <= 3) return;
+      
+      // Mark the oldest suggestion for removal
+      const oldestIndex = 0; // We'll always remove the first one for consistent animation
+      this.displayedSuggestions[oldestIndex].animationState = 'leaving';
+      
+      // Find a new suggestion that isn't currently displayed
+      const currentIds = this.displayedSuggestions.map(s => s.id);
+      const availableSuggestions = this.sharedSearches.filter(s => !currentIds.includes(s.id));
+      
+      if (availableSuggestions.length === 0) return;
+      
+      // Randomly select a new suggestion
+      const randomIndex = Math.floor(Math.random() * availableSuggestions.length);
+      const newSuggestion = {
+        ...availableSuggestions[randomIndex],
+        animationState: 'entering'
+      };
+      
+      // Add the new suggestion
+      setTimeout(() => {
+        this.displayedSuggestions.push(newSuggestion);
+        
+        // Remove the old suggestion after animation completes
+        setTimeout(() => {
+          this.displayedSuggestions = this.displayedSuggestions.filter(s => s.animationState !== 'leaving');
+          // Set the new suggestion to visible
+          this.displayedSuggestions = this.displayedSuggestions.map(s => ({
+            ...s,
+            animationState: s.animationState === 'entering' ? 'visible' : s.animationState
+          }));
+        }, 500); // Match CSS transition time
+      }, 100);
+    },
+    
+    useSuggestion(suggestion) {
+      this.searchQuery = suggestion.query;
+      this.analyzeMusic();
     },
   },
   

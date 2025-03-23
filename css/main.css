@@ -548,13 +548,35 @@ button:disabled {
   color: var(--text-secondary);
 }
 
+.suggestions-container {
+  position: relative;
+  min-height: 120px;
+}
+
 .suggestion-content {
   font-weight: 500;
   color: var(--primary-color);
   cursor: pointer;
   padding: 0.5rem;
   border-radius: var(--border-radius);
-  transition: background-color var(--transition-speed);
+  transition: all 0.5s ease;
+  margin-bottom: 0.5rem;
+  position: relative;
+}
+
+.suggestion-content.entering {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.suggestion-content.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.suggestion-content.leaving {
+  opacity: 0;
+  transform: translateY(-20px);
 }
 
 .suggestion-content:hover {
