@@ -47,7 +47,7 @@
       </section>
 
       <section v-if="analysisResults && !isLoading" class="results-section">
-        <h2>{{ searchQuery }}</h2>
+        <h2>{{ refinedQuery || searchQuery }}</h2>
         
         <div class="commentary-box" v-if="commentary">
           <p>{{ commentary }}</p>

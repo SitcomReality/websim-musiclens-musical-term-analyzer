@@ -12,6 +12,7 @@ const app = createApp({
       isLoading: false,
       analysisResults: null,
       commentary: '',
+      refinedQuery: '',
       selectedTerms: [],
       showModal: false,
       currentTerm: '',
@@ -34,11 +35,13 @@ const app = createApp({
       this.isLoading = true;
       this.analysisResults = null;
       this.commentary = '';
+      this.refinedQuery = '';
       
       try {
         const response = await getMusicalAnalysis(this.searchQuery);
         this.analysisResults = response.categories;
         this.commentary = response.commentary;
+        this.refinedQuery = response.refinedQuery;
       } catch (error) {
         console.error('Error analyzing input:', error);
         alert('Sorry, we had trouble analyzing that. Please try again.');
