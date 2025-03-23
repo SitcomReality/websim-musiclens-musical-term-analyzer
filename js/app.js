@@ -2,6 +2,7 @@ import { createApp } from 'vue';
 import { getMusicalAnalysis } from './services/analysisService.js';
 import { getTermDefinition } from './services/definitionService.js';
 import { copyToClipboard } from './utils/clipboard.js';
+import { ThemeManager } from './utils/themeManager.js';
 import { CONFIG } from './config.js';
 
 const app = createApp({
@@ -10,6 +11,7 @@ const app = createApp({
       searchQuery: '',
       isLoading: false,
       analysisResults: null,
+      commentary: '',
       selectedTerms: [],
       showModal: false,
       currentTerm: '',
@@ -31,12 +33,15 @@ const app = createApp({
       
       this.isLoading = true;
       this.analysisResults = null;
+      this.commentary = '';
       
       try {
-        this.analysisResults = await getMusicalAnalysis(this.searchQuery);
+        const response = await getMusicalAnalysis(this.searchQuery);
+        this.analysisResults = response.categories;
+        this.commentary = response.commentary;
       } catch (error) {
-        console.error('Error analyzing music:', error);
-        alert('Sorry, we had trouble analyzing that music. Please try again.');
+        console.error('Error analyzing input:', error);
+        alert('Sorry, we had trouble analyzing that. Please try again.');
       } finally {
         this.isLoading = false;
       }
@@ -87,5 +92,8 @@ const app = createApp({
   }
 });
 
-app.mount('#app');
+// Initialize theme manager
+const themeManager = new ThemeManager();
+themeManager.initialize();
 
+app.mount('#app');

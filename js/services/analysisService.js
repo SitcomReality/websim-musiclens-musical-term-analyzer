@@ -3,14 +3,17 @@ import { CONFIG } from '../config.js';
 /**
  * Fetches a musical analysis for the given query (artist, song, or album)
  * @param {string} query - The search query
- * @returns {Promise<Array>} - The analysis results
+ * @returns {Promise<Object>} - The analysis results
  */
 export async function getMusicalAnalysis(query) {
   try {
     // For demonstration, using a mock implementation
     // In production, this would call the actual AI system
     const results = await mockAnalysisRequest(query);
-    return processResults(results);
+    return {
+      categories: processResults(results.categories),
+      commentary: results.commentary
+    };
   } catch (error) {
     console.error("Error in analysis service:", error);
     throw error;
@@ -24,12 +27,111 @@ async function mockAnalysisRequest(query) {
   // Simulate network delay
   await new Promise(resolve => setTimeout(resolve, 1500));
   
+  // Generate AI commentary based on the query
+  let commentary = generateCommentary(query);
+  
   // Mock data for demonstration
   const mockData = {
-    "Pink Floyd": generatePinkFloydData(),
-    "Beyoncé": generateBeyonceData(),
-    "Radiohead": generateRadioheadData(),
-    "default": generateGenericData()
+    "Pink Floyd": {
+      categories: [
+        {
+          name: "Genres & Subgenres",
+          terms: ["Progressive Rock", "Psychedelic Rock", "Art Rock", "Space Rock", "Experimental Rock", "Concept Album"]
+        },
+        {
+          name: "Production Techniques",
+          terms: ["Quadraphonic Sound", "Musique Concrète", "Tape Loops", "Ambient Soundscapes", "Studio Effects", "Found Sounds"]
+        },
+        {
+          name: "Instruments & Timbre",
+          terms: ["Hammond Organ", "Slide Guitar", "Synthesizers", "Saxophone", "Acoustic Guitar", "Electric Piano"]
+        },
+        {
+          name: "Compositional Elements",
+          terms: ["Extended Instrumentals", "Sound Collage", "Dynamic Range", "Leitmotifs", "Atmospheric", "Long-form Composition"]
+        },
+        {
+          name: "Lyrical Themes",
+          terms: ["Alienation", "Mental Illness", "Existentialism", "Anti-war", "Capitalism Critique", "Human Condition"]
+        }
+      ],
+      commentary: "Pink Floyd is known for their progressive rock sound with psychedelic elements and conceptual albums. Their music often explores themes of existentialism and social critique."
+    },
+    "Beyoncé": {
+      categories: [
+        {
+          name: "Genres & Subgenres",
+          terms: ["R&B", "Pop", "Hip-Hop", "Soul", "Funk", "Afrobeats", "Alternative R&B"]
+        },
+        {
+          name: "Vocal Characteristics",
+          terms: ["Melismatic Passages", "Vocal Runs", "Belt Technique", "Head Voice", "Chest Voice", "Vibrato Control"]
+        },
+        {
+          name: "Production Elements",
+          terms: ["Beat Switches", "Multi-tracking", "Sample-based", "Electronic Percussion", "Horn Sections", "Drum Programming"]
+        },
+        {
+          name: "Lyrical Themes",
+          terms: ["Female Empowerment", "Black Experience", "Relationship Dynamics", "Self-affirmation", "Cultural Identity"]
+        },
+        {
+          name: "Performance Style",
+          terms: ["Choreography Integration", "Visual Storytelling", "Concept Albums", "Cross-disciplinary Art"]
+        }
+      ],
+      commentary: "Beyoncé's music combines R&B, pop, and hip-hop elements with powerful vocals and themes of empowerment. Her work often pushes genre boundaries and incorporates visual storytelling."
+    },
+    "Radiohead": {
+      categories: [
+        {
+          name: "Genres & Subgenres",
+          terms: ["Alternative Rock", "Art Rock", "Electronic", "Experimental Rock", "Post-Rock", "IDM"]
+        },
+        {
+          name: "Production Techniques",
+          terms: ["Glitch", "Sampling", "Layering", "Sound Manipulation", "Modular Synthesis", "Tape Effects"]
+        },
+        {
+          name: "Compositional Elements",
+          terms: ["Polyrhythms", "Modal Scales", "Unconventional Song Structures", "Atonality", "Ambient Textures"]
+        },
+        {
+          name: "Instrumental Characteristics",
+          terms: ["Ondes Martenot", "Processed Guitar", "Drum Machines", "Piano Arpeggios", "String Arrangements"]
+        },
+        {
+          name: "Lyrical Themes",
+          terms: ["Alienation", "Technology Anxiety", "Political Critique", "Existential Dread", "Environmental Concerns"]
+        }
+      ],
+      commentary: "Radiohead's sound has evolved from alternative rock to incorporate experimental electronic elements. Their music often features complex compositions and themes of alienation and technology."
+    },
+    "default": {
+      categories: [
+        {
+          name: "Genres & Subgenres",
+          terms: ["Pop", "Rock", "Hip-Hop", "Electronic", "Jazz", "Classical", "Folk", "Country", "R&B", "Soul"]
+        },
+        {
+          name: "Rhythm & Tempo",
+          terms: ["4/4 Time", "Syncopation", "Backbeat", "Polyrhythm", "Tempo Changes", "Swing Rhythm"]
+        },
+        {
+          name: "Melody & Harmony",
+          terms: ["Major Key", "Minor Key", "Modal", "Pentatonic", "Chord Progressions", "Counterpoint"]
+        },
+        {
+          name: "Vocal Style",
+          terms: ["Falsetto", "Vibrato", "Growl", "Melisma", "Auto-Tune", "Whisper Singing"]
+        },
+        {
+          name: "Production Elements",
+          terms: ["Reverb", "Compression", "EQ", "Delay", "Distortion", "Sampling"]
+        }
+      ],
+      commentary: commentary
+    }
   };
   
   // Return matching data or default
@@ -39,8 +141,44 @@ async function mockAnalysisRequest(query) {
   if (lowerQuery.includes("radiohead")) return mockData["Radiohead"];
   
   // For any other query, use the default with some randomization
-  return customizeGenericData(mockData["default"], query);
+  const customData = customizeGenericData(mockData["default"].categories, query);
+  return {
+    categories: customData,
+    commentary: mockData["default"].commentary
+  };
 }
+
+/**
+ * Generates commentary based on the query
+ */
+function generateCommentary(query) {
+  const lowerQuery = query.toLowerCase();
+  
+  // Check for nonsensical or made-up queries
+  if (/^[a-z]{5,}$/.test(lowerQuery) && !commonWords.includes(lowerQuery)) {
+    return "I'm not familiar with this term. If it's a band, song, or musical concept I haven't encountered, I've created a musical profile based on what this word suggests sonically.";
+  }
+  
+  // Check for non-musical queries
+  if (nonMusicalQueries.some(term => lowerQuery.includes(term))) {
+    return "This isn't a conventional musical query, but I've interpreted it as a sonic concept and created a musical profile that might capture its essence.";
+  }
+  
+  // Ambiguous queries
+  if (ambiguousTerms.some(term => lowerQuery.includes(term))) {
+    return "This could refer to several different musical entities. I've based my analysis on the most likely interpretation, but you can clarify if you meant something specific.";
+  }
+  
+  // Default commentary
+  return "Here's a musical analysis that captures the essential characteristics and elements that define this sound.";
+}
+
+// Lists for determining commentary
+const commonWords = ["music", "song", "band", "album", "artist", "sound", "genre", "pop", "rock", "jazz", "hip", "hop"];
+
+const nonMusicalQueries = ["lol", "dropped", "kid", "ice cream", "coffee", "beach", "mountain", "tree", "cat", "dog"];
+
+const ambiguousTerms = ["mercury", "queen", "prince", "genesis", "journey", "cream", "jam", "yes", "tool"];
 
 /**
  * Processes raw AI results into a structured format for the UI
@@ -61,107 +199,12 @@ function processResults(results) {
   return results;
 }
 
-// Mock data generators
-function generatePinkFloydData() {
-  return [
-    {
-      name: "Genres & Subgenres",
-      terms: ["Progressive Rock", "Psychedelic Rock", "Art Rock", "Space Rock", "Experimental Rock", "Concept Album"]
-    },
-    {
-      name: "Production Techniques",
-      terms: ["Quadraphonic Sound", "Musique Concrète", "Tape Loops", "Ambient Soundscapes", "Studio Effects", "Found Sounds"]
-    },
-    {
-      name: "Instruments & Timbre",
-      terms: ["Hammond Organ", "Slide Guitar", "Synthesizers", "Saxophone", "Acoustic Guitar", "Electric Piano"]
-    },
-    {
-      name: "Compositional Elements",
-      terms: ["Extended Instrumentals", "Sound Collage", "Dynamic Range", "Leitmotifs", "Atmospheric", "Long-form Composition"]
-    },
-    {
-      name: "Lyrical Themes",
-      terms: ["Alienation", "Mental Illness", "Existentialism", "Anti-war", "Capitalism Critique", "Human Condition"]
-    }
-  ];
-}
-
-function generateBeyonceData() {
-  return [
-    {
-      name: "Genres & Subgenres",
-      terms: ["R&B", "Pop", "Hip-Hop", "Soul", "Funk", "Afrobeats", "Alternative R&B"]
-    },
-    {
-      name: "Vocal Characteristics",
-      terms: ["Melismatic Passages", "Vocal Runs", "Belt Technique", "Head Voice", "Chest Voice", "Vibrato Control"]
-    },
-    {
-      name: "Production Elements",
-      terms: ["Beat Switches", "Multi-tracking", "Sample-based", "Electronic Percussion", "Horn Sections", "Drum Programming"]
-    },
-    {
-      name: "Lyrical Themes",
-      terms: ["Female Empowerment", "Black Experience", "Relationship Dynamics", "Self-affirmation", "Cultural Identity"]
-    },
-    {
-      name: "Performance Style",
-      terms: ["Choreography Integration", "Visual Storytelling", "Concept Albums", "Cross-disciplinary Art"]
-    }
-  ];
-}
-
-function generateRadioheadData() {
-  return [
-    {
-      name: "Genres & Subgenres",
-      terms: ["Alternative Rock", "Art Rock", "Electronic", "Experimental Rock", "Post-Rock", "IDM"]
-    },
-    {
-      name: "Production Techniques",
-      terms: ["Glitch", "Sampling", "Layering", "Sound Manipulation", "Modular Synthesis", "Tape Effects"]
-    },
-    {
-      name: "Compositional Elements",
-      terms: ["Polyrhythms", "Modal Scales", "Unconventional Song Structures", "Atonality", "Ambient Textures"]
-    },
-    {
-      name: "Instrumental Characteristics",
-      terms: ["Ondes Martenot", "Processed Guitar", "Drum Machines", "Piano Arpeggios", "String Arrangements"]
-    },
-    {
-      name: "Lyrical Themes",
-      terms: ["Alienation", "Technology Anxiety", "Political Critique", "Existential Dread", "Environmental Concerns"]
-    }
-  ];
-}
-
-function generateGenericData() {
-  return [
-    {
-      name: "Genres & Subgenres",
-      terms: ["Pop", "Rock", "Hip-Hop", "Electronic", "Jazz", "Classical", "Folk", "Country", "R&B", "Soul"]
-    },
-    {
-      name: "Rhythm & Tempo",
-      terms: ["4/4 Time", "Syncopation", "Backbeat", "Polyrhythm", "Tempo Changes", "Swing Rhythm"]
-    },
-    {
-      name: "Melody & Harmony",
-      terms: ["Major Key", "Minor Key", "Modal", "Pentatonic", "Chord Progressions", "Counterpoint"]
-    },
-    {
-      name: "Vocal Style",
-      terms: ["Falsetto", "Vibrato", "Growl", "Melisma", "Auto-Tune", "Whisper Singing"]
-    },
-    {
-      name: "Production Elements",
-      terms: ["Reverb", "Compression", "EQ", "Delay", "Distortion", "Sampling"]
-    }
-  ];
-}
-
+/**
+ * Customizes generic data with randomization based on the query
+ * @param {Array} data - The generic data to customize
+ * @param {string} query - The query string
+ * @returns {Array} - The customized data
+ */
 function customizeGenericData(data, query) {
   // Deep clone the data
   const customData = JSON.parse(JSON.stringify(data));
@@ -183,4 +226,3 @@ function customizeGenericData(data, query) {
   
   return customData;
 }
-

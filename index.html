@@ -49,6 +49,10 @@
       <section v-if="analysisResults && !isLoading" class="results-section">
         <h2>{{ searchQuery }}</h2>
         
+        <div class="commentary-box" v-if="commentary">
+          <p>{{ commentary }}</p>
+        </div>
+        
         <div class="categories-container">
           <div v-for="(category, index) in analysisResults" :key="index" class="category-card">
             <h3>{{ category.name }}</h3>

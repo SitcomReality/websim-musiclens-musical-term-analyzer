@@ -242,6 +242,20 @@ button:disabled {
   transform: scale(1.1);
 }
 
+/* Commentary Box */
+.commentary-box {
+  background-color: rgba(98, 0, 234, 0.05);
+  border-left: 4px solid var(--primary-color);
+  padding: 1rem 1.5rem;
+  margin-bottom: 2rem;
+  border-radius: 0 var(--border-radius) var(--border-radius) 0;
+}
+
+.commentary-box p {
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
 /* Prompt Builder Section */
 .prompt-builder {
   background-color: var(--card-color);
@@ -362,4 +376,3 @@ footer {
     border-radius: 0 0 var(--border-radius) var(--border-radius);
   }
 }
-
