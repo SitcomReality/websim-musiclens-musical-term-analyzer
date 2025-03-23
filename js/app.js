@@ -5,6 +5,9 @@ import { copyToClipboard } from './utils/clipboard.js';
 import { ThemeManager } from './utils/themeManager.js';
 import { CONFIG } from './config.js';
 
+// Initialize WebsimSocket for multiplayer functionality
+const room = new WebsimSocket();
+
 const app = createApp({
   data() {
     return {
@@ -23,13 +26,21 @@ const app = createApp({
       searchHistory: [],
       showHistory: false,
       definitionHistory: [],
-      showDefinitionHistory: false
+      showDefinitionHistory: false,
+      sharedSearches: [],
+      currentSuggestionIndex: 0,
+      suggestionRotationInterval: null
     };
   },
   
   computed: {
     selectedTermsString() {
       return this.selectedTerms.join(', ');
+    },
+    
+    currentSuggestion() {
+      if (this.sharedSearches.length === 0) return "Try searching for an artist, movie, concept, or anything!";
+      return this.sharedSearches[this.currentSuggestionIndex].query;
     }
   },
   
@@ -54,6 +65,13 @@ const app = createApp({
           refinedQuery: response.refinedQuery,
           commentary: response.commentary,
           timestamp: new Date().toLocaleString()
+        });
+        
+        // Add to shared database
+        this.addToSharedSearches({
+          query: this.searchQuery,
+          refinedQuery: response.refinedQuery,
+          timestamp: new Date().toISOString()
         });
       } catch (error) {
         console.error('Error analyzing input:', error);
@@ -207,11 +225,63 @@ const app = createApp({
     clearDefinitionHistory() {
       this.definitionHistory = [];
       localStorage.removeItem('musicLensDefinitionHistory');
-    }
+    },
+    
+    async addToSharedSearches(searchItem) {
+      try {
+        // Create a record in the shared collection
+        await room.collection('sharedSearches').create({
+          query: searchItem.query,
+          refinedQuery: searchItem.refinedQuery
+        });
+      } catch (error) {
+        console.error('Error adding to shared searches:', error);
+      }
+    },
+    
+    loadSharedSearches() {
+      // Subscribe to shared searches
+      room.collection('sharedSearches').subscribe((searches) => {
+        // Sort by most recent first
+        this.sharedSearches = searches.sort((a, b) => 
+          new Date(b.created_at) - new Date(a.created_at)
+        ).slice(0, CONFIG.ui.maxSharedSearches);
+      });
+    },
+    
+    startSuggestionRotation() {
+      // Clear any existing interval
+      if (this.suggestionRotationInterval) {
+        clearInterval(this.suggestionRotationInterval);
+      }
+      
+      // Set up rotation
+      this.suggestionRotationInterval = setInterval(() => {
+        if (this.sharedSearches.length > 0) {
+          this.currentSuggestionIndex = (this.currentSuggestionIndex + 1) % this.sharedSearches.length;
+        }
+      }, CONFIG.ui.suggestionRotationInterval);
+    },
+    
+    useSuggestion() {
+      if (this.sharedSearches.length > 0) {
+        this.searchQuery = this.currentSuggestion;
+        this.analyzeMusic();
+      }
+    },
   },
   
   mounted() {
     this.loadHistoryFromStorage();
+    this.loadSharedSearches();
+    this.startSuggestionRotation();
+  },
+  
+  beforeUnmount() {
+    // Clear interval when component is destroyed
+    if (this.suggestionRotationInterval) {
+      clearInterval(this.suggestionRotationInterval);
+    }
   }
 });
 

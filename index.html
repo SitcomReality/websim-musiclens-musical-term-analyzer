@@ -21,6 +21,16 @@
       <button @click="toggleDefinitionHistory" class="menu-button">{{ showDefinitionHistory ? 'Terms ✓' : 'Terms' }}</button>
     </div>
     
+    <div class="suggestion-panel">
+      <h4>Try searching for:</h4>
+      <div class="suggestion-content" @click="useSuggestion">
+        {{ currentSuggestion }}
+      </div>
+      <div class="suggestion-info">
+        From the community's recent searches
+      </div>
+    </div>
+    
     <div class="history-panel" :class="{ hidden: !showHistory }">
       <h3>
         Search History

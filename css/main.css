@@ -528,6 +528,46 @@ button:disabled {
   color: var(--text-secondary);
 }
 
+/* Suggestion Panel */
+.suggestion-panel {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  background-color: var(--card-color);
+  border-radius: var(--border-radius);
+  box-shadow: var(--box-shadow);
+  padding: 1rem;
+  z-index: 89;
+  max-width: 300px;
+  transition: all var(--transition-speed);
+}
+
+.suggestion-panel h4 {
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.suggestion-content {
+  font-weight: 500;
+  color: var(--primary-color);
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: var(--border-radius);
+  transition: background-color var(--transition-speed);
+}
+
+.suggestion-content:hover {
+  background-color: rgba(98, 0, 234, 0.1);
+}
+
+.suggestion-info {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
 footer {
   margin-top: 3rem;
   text-align: center;
@@ -559,5 +599,13 @@ footer {
   
   button {
     border-radius: 0 0 var(--border-radius) var(--border-radius);
+  }
+}
+
+@media (max-width: 1024px) {
+  .suggestion-panel {
+    position: static;
+    margin: 0 auto 2rem auto;
+    max-width: 700px;
   }
 }
