@@ -264,11 +264,14 @@ const app = createApp({
         [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
       }
       
-      // Take first 3 or as many as available
-      this.displayedSuggestions = shuffled.slice(0, Math.min(3, shuffled.length)).map(s => ({
-        ...s,
-        animationState: 'visible'
-      }));
+      // Take first 3 or as many as available and position them
+      this.displayedSuggestions = shuffled
+        .slice(0, Math.min(3, shuffled.length))
+        .map((s, i) => ({
+          ...s,
+          animationState: 'visible',
+          style: { top: `${i * 40}px` } // Position each suggestion
+        }));
     },
     
     startSuggestionRotation() {
@@ -303,18 +306,32 @@ const app = createApp({
         animationState: 'entering'
       };
       
+      // Position each suggestion
+      const positionedSuggestions = this.displayedSuggestions.map((s, i) => ({
+        ...s,
+        style: { top: `${i * 40}px` }
+      }));
+      
+      // Add the new suggestion at the bottom position
+      const newIndex = positionedSuggestions.length;
+      newSuggestion.style = { top: `${newIndex * 40}px` };
+      
       // Add the new suggestion
       setTimeout(() => {
-        this.displayedSuggestions.push(newSuggestion);
+        this.displayedSuggestions = [
+          ...positionedSuggestions,
+          newSuggestion
+        ];
         
         // Remove the old suggestion after animation completes
         setTimeout(() => {
-          this.displayedSuggestions = this.displayedSuggestions.filter(s => s.animationState !== 'leaving');
-          // Set the new suggestion to visible
-          this.displayedSuggestions = this.displayedSuggestions.map(s => ({
-            ...s,
-            animationState: s.animationState === 'entering' ? 'visible' : s.animationState
-          }));
+          this.displayedSuggestions = this.displayedSuggestions
+            .filter(s => s.animationState !== 'leaving')
+            .map((s, i) => ({
+              ...s,
+              animationState: s.animationState === 'entering' ? 'visible' : s.animationState,
+              style: { top: `${i * 40}px` } // Reposition remaining suggestions
+            }));
         }, 500); // Match CSS transition time
       }, 100);
     },

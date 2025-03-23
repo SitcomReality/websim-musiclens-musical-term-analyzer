@@ -27,6 +27,7 @@
         <div v-for="suggestion in displayedSuggestions" 
              :key="suggestion.id"
              :class="['suggestion-content', suggestion.animationState]"
+             :style="suggestion.style"
              @click="useSuggestion(suggestion)">
           {{ suggestion.query }}
         </div>
