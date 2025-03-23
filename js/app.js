@@ -18,7 +18,8 @@ const app = createApp({
       currentTerm: '',
       currentDefinition: '',
       isLoadingDefinition: false,
-      copyButtonText: 'Copy'
+      copyButtonText: 'Copy',
+      themeManager: new ThemeManager()
     };
   },
   
@@ -91,7 +92,11 @@ const app = createApp({
           this.copyButtonText = 'Copy';
         }, 2000);
       }
-    }
+    },
+    
+    toggleTheme() {
+      this.themeManager.toggleTheme();
+    },
   }
 });
 

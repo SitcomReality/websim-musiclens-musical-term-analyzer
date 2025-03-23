@@ -173,7 +173,7 @@ button:disabled {
 .categories-container {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 2rem;
+  gap: 1.5rem;
 }
 
 .category-card {
@@ -204,7 +204,7 @@ button:disabled {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.5rem 0;
+  padding: 0.3rem 0;
   border-bottom: 1px solid rgba(0, 0, 0, 0.05);
   cursor: pointer;
   transition: background-color var(--transition-speed);
@@ -292,6 +292,25 @@ button:disabled {
   padding: 0.5rem 1rem;
   border-radius: var(--border-radius);
   white-space: nowrap;
+}
+
+/* Theme toggle button */
+.theme-toggle {
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--border-radius);
+  background-color: var(--card-color);
+  color: var(--text-primary);
+  border: 1px solid var(--text-secondary);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all var(--transition-speed);
+}
+
+.theme-toggle:hover {
+  background-color: var(--primary-color);
+  color: white;
+  border-color: var(--primary-color);
 }
 
 /* Modal */

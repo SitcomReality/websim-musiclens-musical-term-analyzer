@@ -17,7 +17,7 @@
   <div id="app">
     <header>
       <h1>MusicLens</h1>
-      <p class="tagline">Decode the musical DNA of any artist, song, or album</p>
+      <p class="tagline">Decode the musical characteristics of anything you can imagine</p>
     </header>
     
     <main>
@@ -27,7 +27,7 @@
             type="text" 
             v-model="searchQuery" 
             @keyup.enter="analyzeMusic"
-            placeholder="Enter an artist, song, or album..." 
+            placeholder="Enter an artist, album, concept, or anything..." 
             :disabled="isLoading"
           >
           <button @click="analyzeMusic" :disabled="isLoading || !searchQuery.trim()">
@@ -88,7 +88,8 @@
     </div>
 
     <footer>
-      <p>MusicLens helps you understand the musical characteristics of your favorite music.</p>
+      <p>MusicLens helps you understand the musical characteristics of any concept or idea.</p>
+      <button @click="toggleTheme" class="theme-toggle">Toggle Dark Mode</button>
     </footer>
   </div>
 
