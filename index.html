@@ -17,7 +17,8 @@
   <div id="app">
     <div class="fixed-menu">
       <button @click="toggleTheme" class="theme-toggle">Toggle Dark Mode</button>
-      <button @click="toggleHistory" class="theme-toggle">{{ showHistory ? 'Hide History' : 'Show History' }}</button>
+      <button @click="toggleHistory" class="theme-toggle">{{ showHistory ? 'Hide Search History' : 'Show Search History' }}</button>
+      <button @click="toggleDefinitionHistory" class="theme-toggle">{{ showDefinitionHistory ? 'Hide Term History' : 'Show Term History' }}</button>
     </div>
     
     <div class="history-panel" :class="{ hidden: !showHistory }">
@@ -33,6 +34,21 @@
         <div class="history-refined" v-if="item.refinedQuery !== item.query">→ {{ item.refinedQuery }}</div>
         <div class="history-commentary">{{ item.commentary }}</div>
         <div class="history-timestamp">{{ item.timestamp }}</div>
+      </div>
+    </div>
+    
+    <div class="definition-history-panel" :class="{ hidden: !showDefinitionHistory }">
+      <h3>
+        Term Definition History
+        <button @click="clearDefinitionHistory" class="clear-history" v-if="definitionHistory.length > 0">Clear</button>
+      </h3>
+      <div v-if="definitionHistory.length === 0" class="no-history">
+        No definition history yet
+      </div>
+      <div v-for="(item, index) in definitionHistory" :key="index" class="definition-item" @click="useDefinitionItem(item)">
+        <div class="definition-term">{{ item.term }}</div>
+        <div class="definition-content" v-html="item.definition.substring(0, 100) + '...'"></div>
+        <div class="definition-timestamp">{{ item.timestamp }}</div>
       </div>
     </div>
     

@@ -18,7 +18,8 @@ export const CONFIG = {
       "Kendrick Lamar - To Pimp a Butterfly",
       "Miles Davis - Kind of Blue"
     ],
-    maxHistoryItems: 10 // Maximum number of history items to store
+    maxHistoryItems: 10, // Maximum number of history items to store
+    maxDefinitionHistoryItems: 20 // Maximum number of definition history items to store
   },
   
   // Default categories to organize music terms

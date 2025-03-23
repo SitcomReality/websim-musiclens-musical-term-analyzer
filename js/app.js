@@ -21,7 +21,9 @@ const app = createApp({
       copyButtonText: 'Copy',
       themeManager: new ThemeManager(),
       searchHistory: [],
-      showHistory: false
+      showHistory: false,
+      definitionHistory: [],
+      showDefinitionHistory: false
     };
   },
   
@@ -75,7 +77,20 @@ const app = createApp({
       this.isLoadingDefinition = true;
       
       try {
-        this.currentDefinition = await getTermDefinition(term);
+        // Check if we already have the definition in history
+        const existingDefinition = this.definitionHistory.find(item => item.term === term);
+        
+        if (existingDefinition) {
+          this.currentDefinition = existingDefinition.definition;
+        } else {
+          this.currentDefinition = await getTermDefinition(term);
+          // Add to definition history
+          this.addToDefinitionHistory({
+            term: term,
+            definition: this.currentDefinition,
+            timestamp: new Date().toLocaleString()
+          });
+        }
       } catch (error) {
         console.error('Error fetching definition:', error);
         this.currentDefinition = 'Sorry, we could not load the definition at this time.';
@@ -108,8 +123,18 @@ const app = createApp({
       this.themeManager.toggleTheme();
     },
     
+    toggleDefinitionHistory() {
+      this.showDefinitionHistory = !this.showDefinitionHistory;
+      if (this.showDefinitionHistory) {
+        this.showHistory = false;
+      }
+    },
+    
     toggleHistory() {
       this.showHistory = !this.showHistory;
+      if (this.showHistory) {
+        this.showDefinitionHistory = false;
+      }
     },
     
     addToHistory(item) {
@@ -125,6 +150,22 @@ const app = createApp({
       localStorage.setItem('musicLensHistory', JSON.stringify(this.searchHistory));
     },
     
+    addToDefinitionHistory(item) {
+      // Check if already exists, if so remove it (to move it to the top)
+      this.definitionHistory = this.definitionHistory.filter(i => i.term !== item.term);
+      
+      // Add to the beginning of the array
+      this.definitionHistory.unshift(item);
+      
+      // Limit history size
+      if (this.definitionHistory.length > CONFIG.ui.maxDefinitionHistoryItems) {
+        this.definitionHistory = this.definitionHistory.slice(0, CONFIG.ui.maxDefinitionHistoryItems);
+      }
+      
+      // Save to localStorage
+      localStorage.setItem('musicLensDefinitionHistory', JSON.stringify(this.definitionHistory));
+    },
+    
     loadHistoryFromStorage() {
       const saved = localStorage.getItem('musicLensHistory');
       if (saved) {
@@ -135,6 +176,16 @@ const app = createApp({
           this.searchHistory = [];
         }
       }
+      
+      const savedDefinitions = localStorage.getItem('musicLensDefinitionHistory');
+      if (savedDefinitions) {
+        try {
+          this.definitionHistory = JSON.parse(savedDefinitions);
+        } catch (e) {
+          console.error('Error loading definition history:', e);
+          this.definitionHistory = [];
+        }
+      }
     },
     
     useHistoryItem(item) {
@@ -142,9 +193,20 @@ const app = createApp({
       this.analyzeMusic();
     },
     
+    useDefinitionItem(item) {
+      this.currentTerm = item.term;
+      this.currentDefinition = item.definition;
+      this.showModal = true;
+    },
+    
     clearHistory() {
       this.searchHistory = [];
       localStorage.removeItem('musicLensHistory');
+    },
+    
+    clearDefinitionHistory() {
+      this.definitionHistory = [];
+      localStorage.removeItem('musicLensDefinitionHistory');
     }
   },
   
