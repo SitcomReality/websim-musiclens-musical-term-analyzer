@@ -17,7 +17,8 @@ export const CONFIG = {
       "Taylor Swift - 1989",
       "Kendrick Lamar - To Pimp a Butterfly",
       "Miles Davis - Kind of Blue"
-    ]
+    ],
+    maxHistoryItems: 10 // Maximum number of history items to store
   },
   
   // Default categories to organize music terms

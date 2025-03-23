@@ -19,7 +19,9 @@ const app = createApp({
       currentDefinition: '',
       isLoadingDefinition: false,
       copyButtonText: 'Copy',
-      themeManager: new ThemeManager()
+      themeManager: new ThemeManager(),
+      searchHistory: [],
+      showHistory: false
     };
   },
   
@@ -43,6 +45,14 @@ const app = createApp({
         this.analysisResults = response.categories;
         this.commentary = response.commentary;
         this.refinedQuery = response.refinedQuery;
+        
+        // Add to history
+        this.addToHistory({
+          query: this.searchQuery,
+          refinedQuery: response.refinedQuery,
+          commentary: response.commentary,
+          timestamp: new Date().toLocaleString()
+        });
       } catch (error) {
         console.error('Error analyzing input:', error);
         alert('Sorry, we had trouble analyzing that. Please try again.');
@@ -97,6 +107,49 @@ const app = createApp({
     toggleTheme() {
       this.themeManager.toggleTheme();
     },
+    
+    toggleHistory() {
+      this.showHistory = !this.showHistory;
+    },
+    
+    addToHistory(item) {
+      // Add to the beginning of the array
+      this.searchHistory.unshift(item);
+      
+      // Limit history size
+      if (this.searchHistory.length > CONFIG.ui.maxHistoryItems) {
+        this.searchHistory = this.searchHistory.slice(0, CONFIG.ui.maxHistoryItems);
+      }
+      
+      // Save to localStorage
+      localStorage.setItem('musicLensHistory', JSON.stringify(this.searchHistory));
+    },
+    
+    loadHistoryFromStorage() {
+      const saved = localStorage.getItem('musicLensHistory');
+      if (saved) {
+        try {
+          this.searchHistory = JSON.parse(saved);
+        } catch (e) {
+          console.error('Error loading history:', e);
+          this.searchHistory = [];
+        }
+      }
+    },
+    
+    useHistoryItem(item) {
+      this.searchQuery = item.query;
+      this.analyzeMusic();
+    },
+    
+    clearHistory() {
+      this.searchHistory = [];
+      localStorage.removeItem('musicLensHistory');
+    }
+  },
+  
+  mounted() {
+    this.loadHistoryFromStorage();
   }
 });
 

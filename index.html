@@ -17,6 +17,23 @@
   <div id="app">
     <div class="fixed-menu">
       <button @click="toggleTheme" class="theme-toggle">Toggle Dark Mode</button>
+      <button @click="toggleHistory" class="theme-toggle">{{ showHistory ? 'Hide History' : 'Show History' }}</button>
+    </div>
+    
+    <div class="history-panel" :class="{ hidden: !showHistory }">
+      <h3>
+        Search History
+        <button @click="clearHistory" class="clear-history" v-if="searchHistory.length > 0">Clear</button>
+      </h3>
+      <div v-if="searchHistory.length === 0" class="no-history">
+        No search history yet
+      </div>
+      <div v-for="(item, index) in searchHistory" :key="index" class="history-item" @click="useHistoryItem(item)">
+        <div class="history-query">{{ item.query }}</div>
+        <div class="history-refined" v-if="item.refinedQuery !== item.query">→ {{ item.refinedQuery }}</div>
+        <div class="history-commentary">{{ item.commentary }}</div>
+        <div class="history-timestamp">{{ item.timestamp }}</div>
+      </div>
     </div>
     
     <header>
