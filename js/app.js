@@ -3,8 +3,8 @@ import { getMusicalAnalysis } from './services/analysisService.js';
 import { getTermDefinition } from './services/definitionService.js';
 import { copyToClipboard } from './utils/clipboard.js';
 import { ThemeManager } from './utils/themeManager.js';
-import { SuggestionService } from './services/suggestionService.js';
 import { CONFIG } from './config.js';
+import { SlidingSuggestion } from './components/slidingSuggestion.js';
 
 // Initialize WebsimSocket for multiplayer functionality
 const room = new WebsimSocket();
@@ -32,7 +32,7 @@ const app = createApp({
       displayedSuggestions: [],
       suggestionRotationInterval: null,
       recentlyUsedSuggestionIds: [], // Track recently used suggestion IDs
-      slidingSuggestionService: null
+      slidingSuggestion: null,
     };
   },
   
@@ -366,15 +366,9 @@ const app = createApp({
       this.analyzeMusic();
     },
     
-    initializeSlidingSuggestions() {
-      const container = document.getElementById('slidingSuggestionContainer');
-      if (container) {
-        this.slidingSuggestionService = new SuggestionService();
-        this.slidingSuggestionService.initialize(container, (suggestion) => {
-          this.searchQuery = suggestion;
-          this.analyzeMusic();
-        });
-      }
+    useSlidingSuggestion(suggestion) {
+      this.searchQuery = suggestion;
+      this.analyzeMusic();
     },
   },
   
@@ -382,18 +376,19 @@ const app = createApp({
     this.loadHistoryFromStorage();
     this.loadSharedSearches();
     this.startSuggestionRotation();
-    this.initializeSlidingSuggestions();
+    
+    // Initialize sliding suggestion after component is mounted
+    this.$nextTick(() => {
+      this.slidingSuggestion = new SlidingSuggestion({
+        onSuggestionClick: (suggestion) => this.useSlidingSuggestion(suggestion)
+      });
+    });
   },
   
   beforeUnmount() {
     // Clear interval when component is destroyed
     if (this.suggestionRotationInterval) {
       clearInterval(this.suggestionRotationInterval);
-    }
-    
-    // Clean up sliding suggestion service
-    if (this.slidingSuggestionService) {
-      this.slidingSuggestionService.destroy();
     }
   }
 });
