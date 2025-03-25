@@ -528,6 +528,68 @@ button:disabled {
   color: var(--text-secondary);
 }
 
+/* Sliding Suggestion */
+.suggestion-container {
+  position: relative;
+  height: 36px;
+  overflow: hidden;
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto 1.5rem auto;
+  text-align: center;
+}
+
+.sliding-suggestion {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding: 0.5rem;
+  color: var(--primary-color);
+  font-style: italic;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.5s ease, opacity 0.5s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sliding-suggestion:hover {
+  text-decoration: underline;
+}
+
+.sliding-suggestion.slide-in {
+  transform: translateX(0);
+  opacity: 1;
+  animation: slideInFromLeft 0.5s forwards;
+}
+
+.sliding-suggestion.slide-out {
+  animation: slideOutToRight 0.5s forwards;
+}
+
+@keyframes slideInFromLeft {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOutToRight {
+  0% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
 /* Suggestion Panel */
 .suggestion-panel {
   position: fixed;

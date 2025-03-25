@@ -3,6 +3,7 @@ import { getMusicalAnalysis } from './services/analysisService.js';
 import { getTermDefinition } from './services/definitionService.js';
 import { copyToClipboard } from './utils/clipboard.js';
 import { ThemeManager } from './utils/themeManager.js';
+import { SuggestionService } from './services/suggestionService.js';
 import { CONFIG } from './config.js';
 
 // Initialize WebsimSocket for multiplayer functionality
@@ -30,7 +31,8 @@ const app = createApp({
       sharedSearches: [],
       displayedSuggestions: [],
       suggestionRotationInterval: null,
-      recentlyUsedSuggestionIds: [] // Track recently used suggestion IDs
+      recentlyUsedSuggestionIds: [], // Track recently used suggestion IDs
+      slidingSuggestionService: null
     };
   },
   
@@ -363,18 +365,35 @@ const app = createApp({
       this.searchQuery = suggestion.query;
       this.analyzeMusic();
     },
+    
+    initializeSlidingSuggestions() {
+      const container = document.getElementById('slidingSuggestionContainer');
+      if (container) {
+        this.slidingSuggestionService = new SuggestionService();
+        this.slidingSuggestionService.initialize(container, (suggestion) => {
+          this.searchQuery = suggestion;
+          this.analyzeMusic();
+        });
+      }
+    },
   },
   
   mounted() {
     this.loadHistoryFromStorage();
     this.loadSharedSearches();
     this.startSuggestionRotation();
+    this.initializeSlidingSuggestions();
   },
   
   beforeUnmount() {
     // Clear interval when component is destroyed
     if (this.suggestionRotationInterval) {
       clearInterval(this.suggestionRotationInterval);
+    }
+    
+    // Clean up sliding suggestion service
+    if (this.slidingSuggestionService) {
+      this.slidingSuggestionService.destroy();
     }
   }
 });
