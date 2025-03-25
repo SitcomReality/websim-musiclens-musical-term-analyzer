@@ -4,7 +4,7 @@ import { getTermDefinition } from './services/definitionService.js';
 import { copyToClipboard } from './utils/clipboard.js';
 import { ThemeManager } from './utils/themeManager.js';
 import { CONFIG } from './config.js';
-import { SlidingSuggestion } from './components/slidingSuggestion.js';
+import { AnimatedSuggestion } from './components/animatedSuggestion.js';
 
 // Initialize WebsimSocket for multiplayer functionality
 const room = new WebsimSocket();
@@ -32,7 +32,7 @@ const app = createApp({
       displayedSuggestions: [],
       suggestionRotationInterval: null,
       recentlyUsedSuggestionIds: [], // Track recently used suggestion IDs
-      slidingSuggestion: null,
+      animatedSuggestion: null,
     };
   },
   
@@ -366,7 +366,7 @@ const app = createApp({
       this.analyzeMusic();
     },
     
-    useSlidingSuggestion(suggestion) {
+    handleAnimatedSuggestionClick(suggestion) {
       this.searchQuery = suggestion;
       this.analyzeMusic();
     },
@@ -377,11 +377,10 @@ const app = createApp({
     this.loadSharedSearches();
     this.startSuggestionRotation();
     
-    // Initialize sliding suggestion after component is mounted
+    // Initialize animated suggestion component after Vue is mounted
     this.$nextTick(() => {
-      this.slidingSuggestion = new SlidingSuggestion({
-        onSuggestionClick: (suggestion) => this.useSlidingSuggestion(suggestion)
-      });
+      this.animatedSuggestion = new AnimatedSuggestion('.animated-suggestion-container', 
+        this.handleAnimatedSuggestionClick);
     });
   },
   

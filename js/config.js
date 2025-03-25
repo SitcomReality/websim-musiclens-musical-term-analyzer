@@ -21,7 +21,10 @@ export const CONFIG = {
     maxHistoryItems: 10, // Maximum number of history items to store
     maxDefinitionHistoryItems: 20, // Maximum number of definition history items to store
     maxSharedSearches: 15, // Maximum number of shared searches to store
-    suggestionRotationInterval: 5000 // Time in ms between suggestion rotations
+    suggestionRotationInterval: 5000, // Time in ms between suggestion rotations
+    animatedSuggestionInterval: 8000, // Time in ms between animated suggestions
+    animatedSuggestionDuration: 500, // Duration of animation in ms
+    animatedSuggestionDelay: 2000 // Delay before first suggestion in ms
   },
   
   // Default categories to organize music terms

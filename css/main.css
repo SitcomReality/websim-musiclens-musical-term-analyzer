@@ -528,32 +528,6 @@ button:disabled {
   color: var(--text-secondary);
 }
 
-/* Sliding Suggestion */
-.sliding-suggestion-container {
-  width: 100%;
-  max-width: 700px;
-  margin: 0 auto 1rem auto;
-  overflow: hidden;
-  height: 36px;
-  position: relative;
-}
-
-.sliding-suggestion {
-  font-style: italic;
-  color: var(--primary-color);
-  cursor: pointer;
-  padding: 0.5rem 0;
-  text-align: center;
-  transition: transform 800ms ease-in-out;
-  position: absolute;
-  width: 100%;
-  transform: translateX(-100%);
-}
-
-.sliding-suggestion:hover {
-  text-decoration: underline;
-}
-
 /* Suggestion Panel */
 .suggestion-panel {
   position: fixed;
@@ -619,6 +593,17 @@ button:disabled {
   color: var(--text-secondary);
   margin-top: 0.5rem;
   font-style: italic;
+}
+
+/* Animated Suggestion */
+.animated-suggestion {
+  font-size: 1.1rem;
+  transition: transform 0.5s ease-in-out;
+  z-index: 5;
+}
+
+.animated-suggestion:hover {
+  background-color: rgba(98, 0, 234, 0.1);
 }
 
 footer {
