@@ -3,8 +3,8 @@ import { getMusicalAnalysis } from './services/analysisService.js';
 import { getTermDefinition } from './services/definitionService.js';
 import { copyToClipboard } from './utils/clipboard.js';
 import { ThemeManager } from './utils/themeManager.js';
+import { SuggestionService } from './services/suggestionService.js';
 import { CONFIG } from './config.js';
-import { AnimatedSuggestion } from './components/animatedSuggestion.js';
 
 // Initialize WebsimSocket for multiplayer functionality
 const room = new WebsimSocket();
@@ -32,7 +32,7 @@ const app = createApp({
       displayedSuggestions: [],
       suggestionRotationInterval: null,
       recentlyUsedSuggestionIds: [], // Track recently used suggestion IDs
-      animatedSuggestion: null,
+      randomSuggestionService: new SuggestionService()
     };
   },
   
@@ -48,23 +48,25 @@ const app = createApp({
   },
   
   methods: {
-    async analyzeMusic() {
-      if (!this.searchQuery.trim()) return;
+    async analyzeMusic(optionalQuery = null) {
+      const query = optionalQuery || this.searchQuery.trim();
+      if (!query) return;
       
+      this.searchQuery = query; // Update the input field with the provided query
       this.isLoading = true;
       this.analysisResults = null;
       this.commentary = '';
       this.refinedQuery = '';
       
       try {
-        const response = await getMusicalAnalysis(this.searchQuery);
+        const response = await getMusicalAnalysis(query);
         this.analysisResults = response.categories;
         this.commentary = response.commentary;
         this.refinedQuery = response.refinedQuery;
         
         // Add to history
         this.addToHistory({
-          query: this.searchQuery,
+          query: query,
           refinedQuery: response.refinedQuery,
           commentary: response.commentary,
           timestamp: new Date().toLocaleString()
@@ -72,7 +74,7 @@ const app = createApp({
         
         // Add to shared database
         this.addToSharedSearches({
-          query: this.searchQuery,
+          query: query,
           refinedQuery: response.refinedQuery,
           timestamp: new Date().toISOString()
         });
@@ -365,11 +367,6 @@ const app = createApp({
       this.searchQuery = suggestion.query;
       this.analyzeMusic();
     },
-    
-    handleAnimatedSuggestionClick(suggestion) {
-      this.searchQuery = suggestion;
-      this.analyzeMusic();
-    },
   },
   
   mounted() {
@@ -377,10 +374,9 @@ const app = createApp({
     this.loadSharedSearches();
     this.startSuggestionRotation();
     
-    // Initialize animated suggestion component after Vue is mounted
-    this.$nextTick(() => {
-      this.animatedSuggestion = new AnimatedSuggestion('.animated-suggestion-container', 
-        this.handleAnimatedSuggestionClick);
+    // Initialize the random suggestion service
+    this.randomSuggestionService.initialize((suggestion) => {
+      this.analyzeMusic(suggestion);
     });
   },
   
@@ -389,6 +385,9 @@ const app = createApp({
     if (this.suggestionRotationInterval) {
       clearInterval(this.suggestionRotationInterval);
     }
+    
+    // Clean up the random suggestion service
+    this.randomSuggestionService.cleanup();
   }
 });
 
