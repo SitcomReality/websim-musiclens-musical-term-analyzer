@@ -2,14 +2,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MusicLens - Musical Term Analyzer</title>
+  <title>ArtLens - Visual Term Analyzer</title>
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/theme.css">
   <script type="importmap">
     {
       "imports": {
-        "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.js",
-        "wordlists": "./js/wordlists/index.js"
+        "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.js"
       }
     }
   </script>
@@ -21,11 +20,11 @@
       <button @click="toggleHistory" class="menu-button">{{ showHistory ? 'History ✓' : 'History' }}</button>
       <button @click="toggleDefinitionHistory" class="menu-button">{{ showDefinitionHistory ? 'Terms ✓' : 'Terms' }}</button>
     </div>
-    
+
     <div class="suggestion-panel">
       <h4>Try searching for:</h4>
       <div class="suggestions-container">
-        <div v-for="suggestion in displayedSuggestions" 
+        <div v-for="suggestion in displayedSuggestions"
              :key="suggestion.id"
              :class="['suggestion-content', suggestion.animationState]"
              :style="suggestion.style"
@@ -37,7 +36,7 @@
         From the community's recent searches
       </div>
     </div>
-    
+
     <div class="history-panel" :class="{ hidden: !showHistory }">
       <h3>
         Search History
@@ -53,7 +52,7 @@
         <div class="history-timestamp">{{ item.timestamp }}</div>
       </div>
     </div>
-    
+
     <div class="definition-history-panel" :class="{ hidden: !showDefinitionHistory }">
       <h3>
         Term Definition History
@@ -68,23 +67,23 @@
         <div class="definition-timestamp">{{ item.timestamp }}</div>
       </div>
     </div>
-    
+
     <header>
-      <h1>MusicLens</h1>
-      <p class="tagline">Decode the musical characteristics of anything you can imagine</p>
+      <h1>ArtLens</h1>
+      <p class="tagline">Decode the visual characteristics of anything you can imagine</p>
     </header>
-    
+
     <main>
       <section class="search-section">
         <div class="search-container">
-          <input 
-            type="text" 
-            v-model="searchQuery" 
-            @keyup.enter="analyzeMusic"
-            placeholder="Enter an artist, album, concept, or anything..." 
+          <input
+            type="text"
+            v-model="searchQuery"
+            @keyup.enter="analyzeConcept"
+            placeholder="Enter an artist, artwork, style, concept, or anything..."
             :disabled="isLoading"
           >
-          <button @click="analyzeMusic" :disabled="isLoading || !searchQuery.trim()">
+          <button @click="analyzeConcept" :disabled="isLoading || !searchQuery.trim()">
             <span v-if="!isLoading">Analyze</span>
             <span v-else class="loader"></span>
           </button>
@@ -93,25 +92,23 @@
 
       <section v-if="isLoading" class="loading-section">
         <div class="loading-animation">
-          <div class="music-note">♪</div>
-          <div class="music-note">♫</div>
-          <div class="music-note">♪</div>
+           <span class="loader large"></span>
         </div>
-        <p>Analyzing musical characteristics...</p>
+        <p>Analyzing visual characteristics...</p>
       </section>
 
       <section v-if="analysisResults && !isLoading" class="results-section">
         <h2>{{ refinedQuery || searchQuery }}</h2>
-        
+
         <div class="commentary-box" v-if="commentary">
           <p>{{ commentary }}</p>
         </div>
-        
+
         <div class="categories-container">
           <div v-for="(category, index) in analysisResults" :key="index" class="category-card">
             <h3>{{ category.name }}</h3>
             <ul class="terms-list">
-              <li v-for="(term, idx) in category.terms" :key="idx" 
+              <li v-for="(term, idx) in category.terms" :key="idx"
                   @click="showTermDefinition(term)"
                   :class="{selected: selectedTerms.includes(term)}">
                 <span class="term-text">{{ term }}</span>
@@ -123,7 +120,7 @@
       </section>
 
       <section v-if="selectedTerms.length > 0" class="prompt-builder">
-        <h3>Your Musical Style Prompt</h3>
+        <h3>Your Visual Style Prompt</h3>
         <div class="prompt-display">
           <p>{{ selectedTermsString }}</p>
           <button @click="copyPromptToClipboard" class="copy-button">{{ copyButtonText }}</button>
@@ -142,7 +139,7 @@
     </div>
 
     <footer>
-      <p>MusicLens helps you understand the musical characteristics of any concept or idea.</p>
+      <p>ArtLens helps you understand the visual and aesthetic characteristics of any concept or idea.</p>
     </footer>
   </div>
 

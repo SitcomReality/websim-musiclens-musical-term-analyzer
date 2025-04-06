@@ -1,5 +1,5 @@
 /**
- * Get a definition for a musical term
+ * Get a definition for a visual/artistic term
  * @param {string} term - The term to define
  * @returns {Promise<string>} - The definition as HTML
  */
@@ -9,20 +9,20 @@ export async function getTermDefinition(term) {
       messages: [
         {
           role: "system",
-          content: `You are a musical encyclopedia. Provide a clear, concise definition of the given musical term, technique, or concept.
-          Your definition should be informative yet accessible to someone with basic musical knowledge.
+          content: `You are an art encyclopedia. Provide a clear, concise definition of the given artistic term, visual style, or aesthetic concept.
+          Your definition should be informative yet accessible to someone with basic art knowledge.
           Keep your response to 2-3 sentences for clarity. Include HTML formatting if helpful.`
         },
         {
           role: "user",
-          content: `Define this musical term: ${term}`
+          content: `Define this artistic term/concept: ${term}`
         }
       ]
     });
-    
+
     return `<strong>${term}</strong>: ${completion.content}`;
   } catch (error) {
     console.error("Error in definition service:", error);
-    return `<strong>${term}</strong> is a musical term or concept that contributes to the distinctive sound and style of an artist or genre. <em>(Unable to fetch detailed definition at this time.)</em>`;
+    return `<strong>${term}</strong> is an artistic term or concept that contributes to the distinctive look and feel of an artwork or style. <em>(Unable to fetch detailed definition at this time.)</em>`;
   }
 }

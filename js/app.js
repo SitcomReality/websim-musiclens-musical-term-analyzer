@@ -1,13 +1,13 @@
 import { createApp } from 'vue';
-import { getMusicalAnalysis } from './services/analysisService.js';
+import { getVisualAnalysis } from './services/analysisService.js';
 import { getTermDefinition } from './services/definitionService.js';
 import { copyToClipboard } from './utils/clipboard.js';
 import { ThemeManager } from './utils/themeManager.js';
-import { SuggestionService } from './services/suggestionService.js';
 import { CONFIG } from './config.js';
 
 // Initialize WebsimSocket for multiplayer functionality
 const room = new WebsimSocket();
+const SHARED_SEARCH_COLLECTION = 'sharedArtSearches_v1';
 
 const app = createApp({
   data() {
@@ -31,61 +31,53 @@ const app = createApp({
       sharedSearches: [],
       displayedSuggestions: [],
       suggestionRotationInterval: null,
-      recentlyUsedSuggestionIds: [], // Track recently used suggestion IDs
-      randomSuggestionService: new SuggestionService()
+      recentlyUsedSuggestionIds: []
     };
   },
-  
+
   computed: {
     selectedTermsString() {
       return this.selectedTerms.join(', ');
-    },
-    
-    currentSuggestion() {
-      if (this.sharedSearches.length === 0) return "Try searching for an artist, movie, concept, or anything!";
-      return this.sharedSearches[0].query;
     }
   },
-  
+
   methods: {
-    async analyzeMusic(optionalQuery = null) {
-      const query = optionalQuery || this.searchQuery.trim();
-      if (!query) return;
-      
-      this.searchQuery = query; // Update the input field with the provided query
+    async analyzeConcept() {
+      if (!this.searchQuery.trim()) return;
+
       this.isLoading = true;
       this.analysisResults = null;
       this.commentary = '';
       this.refinedQuery = '';
-      
+      this.selectedTerms = [];
+
       try {
-        const response = await getMusicalAnalysis(query);
+        const response = await getVisualAnalysis(this.searchQuery);
         this.analysisResults = response.categories;
         this.commentary = response.commentary;
         this.refinedQuery = response.refinedQuery;
-        
+
         // Add to history
         this.addToHistory({
-          query: query,
+          query: this.searchQuery,
           refinedQuery: response.refinedQuery,
           commentary: response.commentary,
           timestamp: new Date().toLocaleString()
         });
-        
+
         // Add to shared database
         this.addToSharedSearches({
-          query: query,
-          refinedQuery: response.refinedQuery,
-          timestamp: new Date().toISOString()
+          query: this.searchQuery,
+          refinedQuery: response.refinedQuery
         });
       } catch (error) {
         console.error('Error analyzing input:', error);
-        alert('Sorry, we had trouble analyzing that. Please try again.');
+        alert('Sorry, we had trouble analyzing that concept. Please try again.');
       } finally {
         this.isLoading = false;
       }
     },
-    
+
     toggleTermSelection(term) {
       if (this.selectedTerms.includes(term)) {
         this.selectedTerms = this.selectedTerms.filter(t => t !== term);
@@ -93,21 +85,19 @@ const app = createApp({
         this.selectedTerms.push(term);
       }
     },
-    
+
     async showTermDefinition(term) {
       this.currentTerm = term;
       this.showModal = true;
       this.isLoadingDefinition = true;
-      
+
       try {
-        // Check if we already have the definition in history
         const existingDefinition = this.definitionHistory.find(item => item.term === term);
-        
+
         if (existingDefinition) {
           this.currentDefinition = existingDefinition.definition;
         } else {
           this.currentDefinition = await getTermDefinition(term);
-          // Add to definition history
           this.addToDefinitionHistory({
             term: term,
             definition: this.currentDefinition,
@@ -121,13 +111,13 @@ const app = createApp({
         this.isLoadingDefinition = false;
       }
     },
-    
+
     closeModal() {
       this.showModal = false;
       this.currentTerm = '';
       this.currentDefinition = '';
     },
-    
+
     async copyPromptToClipboard() {
       if (await copyToClipboard(this.selectedTermsString)) {
         this.copyButtonText = 'Copied!';
@@ -141,56 +131,48 @@ const app = createApp({
         }, 2000);
       }
     },
-    
+
     toggleTheme() {
       this.themeManager.toggleTheme();
     },
-    
+
     toggleDefinitionHistory() {
       this.showDefinitionHistory = !this.showDefinitionHistory;
       if (this.showDefinitionHistory) {
         this.showHistory = false;
       }
     },
-    
+
     toggleHistory() {
       this.showHistory = !this.showHistory;
       if (this.showHistory) {
         this.showDefinitionHistory = false;
       }
     },
-    
+
     addToHistory(item) {
-      // Add to the beginning of the array
       this.searchHistory.unshift(item);
-      
-      // Limit history size
+
       if (this.searchHistory.length > CONFIG.ui.maxHistoryItems) {
         this.searchHistory = this.searchHistory.slice(0, CONFIG.ui.maxHistoryItems);
       }
-      
-      // Save to localStorage
-      localStorage.setItem('musicLensHistory', JSON.stringify(this.searchHistory));
+
+      localStorage.setItem('artLensHistory', JSON.stringify(this.searchHistory));
     },
-    
+
     addToDefinitionHistory(item) {
-      // Check if already exists, if so remove it (to move it to the top)
       this.definitionHistory = this.definitionHistory.filter(i => i.term !== item.term);
-      
-      // Add to the beginning of the array
       this.definitionHistory.unshift(item);
-      
-      // Limit history size
+
       if (this.definitionHistory.length > CONFIG.ui.maxDefinitionHistoryItems) {
         this.definitionHistory = this.definitionHistory.slice(0, CONFIG.ui.maxDefinitionHistoryItems);
       }
-      
-      // Save to localStorage
-      localStorage.setItem('musicLensDefinitionHistory', JSON.stringify(this.definitionHistory));
+
+      localStorage.setItem('artLensDefinitionHistory', JSON.stringify(this.definitionHistory));
     },
-    
+
     loadHistoryFromStorage() {
-      const saved = localStorage.getItem('musicLensHistory');
+      const saved = localStorage.getItem('artLensHistory');
       if (saved) {
         try {
           this.searchHistory = JSON.parse(saved);
@@ -199,8 +181,8 @@ const app = createApp({
           this.searchHistory = [];
         }
       }
-      
-      const savedDefinitions = localStorage.getItem('musicLensDefinitionHistory');
+
+      const savedDefinitions = localStorage.getItem('artLensDefinitionHistory');
       if (savedDefinitions) {
         try {
           this.definitionHistory = JSON.parse(savedDefinitions);
@@ -210,32 +192,31 @@ const app = createApp({
         }
       }
     },
-    
+
     useHistoryItem(item) {
       this.searchQuery = item.query;
-      this.analyzeMusic();
+      this.analyzeConcept();
     },
-    
+
     useDefinitionItem(item) {
       this.currentTerm = item.term;
       this.currentDefinition = item.definition;
       this.showModal = true;
     },
-    
+
     clearHistory() {
       this.searchHistory = [];
-      localStorage.removeItem('musicLensHistory');
+      localStorage.removeItem('artLensHistory');
     },
-    
+
     clearDefinitionHistory() {
       this.definitionHistory = [];
-      localStorage.removeItem('musicLensDefinitionHistory');
+      localStorage.removeItem('artLensDefinitionHistory');
     },
-    
+
     async addToSharedSearches(searchItem) {
       try {
-        // Create a record in the shared collection
-        await room.collection('sharedSearches').create({
+        await room.collection(SHARED_SEARCH_COLLECTION).create({
           query: searchItem.query,
           refinedQuery: searchItem.refinedQuery
         });
@@ -243,155 +224,151 @@ const app = createApp({
         console.error('Error adding to shared searches:', error);
       }
     },
-    
+
     loadSharedSearches() {
-      // Subscribe to shared searches
-      room.collection('sharedSearches').subscribe((searches) => {
-        // Sort by most recent first
-        this.sharedSearches = searches.sort((a, b) => 
+      room.collection(SHARED_SEARCH_COLLECTION).subscribe((searches) => {
+        const validSearches = searches.filter(s => s && typeof s.query === 'string');
+        this.sharedSearches = validSearches.sort((a, b) =>
           new Date(b.created_at) - new Date(a.created_at)
         ).slice(0, CONFIG.ui.maxSharedSearches);
-        
-        // Initialize displayed suggestions if needed
+
         if (this.displayedSuggestions.length === 0 && this.sharedSearches.length > 0) {
           this.initializeDisplayedSuggestions();
+        } else if (this.sharedSearches.length > 0 && this.suggestionRotationInterval === null) {
+          this.startSuggestionRotation();
+        } else if (this.sharedSearches.length === 0 && this.suggestionRotationInterval !== null) {
+          this.stopSuggestionRotation();
+          this.displayedSuggestions = [];
         }
       });
     },
-    
+
     initializeDisplayedSuggestions() {
-      // Make a copy of shared searches to shuffle
+      if (this.sharedSearches.length === 0) {
+        this.displayedSuggestions = [];
+        this.recentlyUsedSuggestionIds = [];
+        this.stopSuggestionRotation();
+        return;
+      }
+
       const shuffled = [...this.sharedSearches];
-      
-      // Fisher-Yates shuffle algorithm
       for (let i = shuffled.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
       }
-      
-      // Take first 3 or as many as available and position them
+
       this.displayedSuggestions = shuffled
         .slice(0, Math.min(3, shuffled.length))
         .map((s, i) => ({
           ...s,
           animationState: 'visible',
-          style: { top: `${i * 40}px` } // Position each suggestion
+          style: { top: `${i * 40}px` }
         }));
-        
-      // Track the IDs of the displayed suggestions
+
       this.recentlyUsedSuggestionIds = this.displayedSuggestions.map(s => s.id);
+      if (this.sharedSearches.length > 3) {
+        this.startSuggestionRotation();
+      }
     },
-    
+
     startSuggestionRotation() {
-      // Clear any existing interval
+      this.stopSuggestionRotation();
+
+      if (this.sharedSearches.length > 3) {
+        this.suggestionRotationInterval = setInterval(() => {
+          this.rotateSuggestions();
+        }, CONFIG.ui.suggestionRotationInterval);
+      }
+    },
+
+    stopSuggestionRotation() {
       if (this.suggestionRotationInterval) {
         clearInterval(this.suggestionRotationInterval);
+        this.suggestionRotationInterval = null;
       }
-      
-      // Set up rotation
-      this.suggestionRotationInterval = setInterval(() => {
-        this.rotateSuggestions();
-      }, CONFIG.ui.suggestionRotationInterval);
     },
-    
+
     rotateSuggestions() {
-      if (this.sharedSearches.length <= 3) return;
-      
-      // Mark the oldest suggestion for removal
-      const oldestIndex = 0; // We'll always remove the first one for consistent animation
+      if (this.sharedSearches.length <= this.displayedSuggestions.length || this.displayedSuggestions.length === 0) {
+        this.stopSuggestionRotation();
+        return;
+      }
+
+      const oldestIndex = 0;
+      if (!this.displayedSuggestions[oldestIndex]) return;
+
       const removedId = this.displayedSuggestions[oldestIndex].id;
       this.displayedSuggestions[oldestIndex].animationState = 'leaving';
-      
-      // Find a new suggestion that isn't currently displayed or recently used
+
       const currentIds = this.displayedSuggestions.map(s => s.id);
-      const availableSuggestions = this.sharedSearches.filter(s => 
+      const potentialSuggestions = this.sharedSearches.filter(s =>
         !currentIds.includes(s.id) && !this.recentlyUsedSuggestionIds.includes(s.id)
       );
-      
-      // If no suggestions are available that haven't been recently used, fall back to any that aren't currently displayed
-      let candidateSuggestions = availableSuggestions.length > 0 ? 
-        availableSuggestions : 
-        this.sharedSearches.filter(s => !currentIds.includes(s.id));
-      
-      if (candidateSuggestions.length === 0) return;
-      
-      // Randomly select a new suggestion
+
+      let candidateSuggestions = potentialSuggestions;
+      if (candidateSuggestions.length === 0) {
+        candidateSuggestions = this.sharedSearches.filter(s => !currentIds.includes(s.id));
+      }
+
+      if (candidateSuggestions.length === 0) {
+        const leavingSuggestion = this.displayedSuggestions.find(s => s.animationState === 'leaving');
+        if (leavingSuggestion) leavingSuggestion.animationState = 'visible';
+        return;
+      }
+
       const randomIndex = Math.floor(Math.random() * candidateSuggestions.length);
+      const newSuggestionData = candidateSuggestions[randomIndex];
+
       const newSuggestion = {
-        ...candidateSuggestions[randomIndex],
-        animationState: 'entering'
+        ...newSuggestionData,
+        animationState: 'entering',
+        style: { top: `${this.displayedSuggestions.length * 40}px` }
       };
-      
-      // Position each suggestion
-      const positionedSuggestions = this.displayedSuggestions.map((s, i) => ({
-        ...s,
-        style: { top: `${i * 40}px` }
-      }));
-      
-      // Add the new suggestion at the bottom position
-      const newIndex = positionedSuggestions.length;
-      newSuggestion.style = { top: `${newIndex * 40}px` };
-      
-      // Update the recently used suggestions list
+
       this.recentlyUsedSuggestionIds = [
         ...this.recentlyUsedSuggestionIds.filter(id => id !== removedId),
         newSuggestion.id
       ];
-      
-      // Keep only the 4 most recent suggestion IDs
-      if (this.recentlyUsedSuggestionIds.length > 4) {
-        this.recentlyUsedSuggestionIds = this.recentlyUsedSuggestionIds.slice(-4);
+
+      const maxRecent = 5;
+      if (this.recentlyUsedSuggestionIds.length > maxRecent) {
+        this.recentlyUsedSuggestionIds = this.recentlyUsedSuggestionIds.slice(-maxRecent);
       }
-      
-      // Add the new suggestion
+
+      const currentDisplayed = this.displayedSuggestions.filter(s => s.animationState !== 'leaving');
+
       setTimeout(() => {
         this.displayedSuggestions = [
-          ...positionedSuggestions,
+          ...currentDisplayed.slice(1),
           newSuggestion
         ];
-        
-        // Remove the old suggestion after animation completes
-        setTimeout(() => {
-          this.displayedSuggestions = this.displayedSuggestions
-            .filter(s => s.animationState !== 'leaving')
-            .map((s, i) => ({
-              ...s,
-              animationState: s.animationState === 'entering' ? 'visible' : s.animationState,
-              style: { top: `${i * 40}px` } // Reposition remaining suggestions
-            }));
-        }, 500); // Match CSS transition time
-      }, 100);
+
+        this.displayedSuggestions.forEach((s, i) => {
+          s.style = { top: `${i * 40}px` };
+          if (s.animationState === 'entering') {
+            setTimeout(() => s.animationState = 'visible', 50);
+          }
+        });
+
+      }, 500);
     },
-    
+
     useSuggestion(suggestion) {
       this.searchQuery = suggestion.query;
-      this.analyzeMusic();
+      this.analyzeConcept();
     },
   },
-  
+
   mounted() {
     this.loadHistoryFromStorage();
     this.loadSharedSearches();
-    this.startSuggestionRotation();
-    
-    // Initialize the random suggestion service
-    this.randomSuggestionService.initialize((suggestion) => {
-      this.analyzeMusic(suggestion);
-    });
   },
-  
+
   beforeUnmount() {
-    // Clear interval when component is destroyed
-    if (this.suggestionRotationInterval) {
-      clearInterval(this.suggestionRotationInterval);
-    }
-    
-    // Clean up the random suggestion service
-    this.randomSuggestionService.cleanup();
+    this.stopSuggestionRotation();
   }
 });
 
-// Initialize theme manager
 const themeManager = new ThemeManager();
 themeManager.initialize();
 
