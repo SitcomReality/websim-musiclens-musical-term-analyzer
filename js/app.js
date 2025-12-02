@@ -30,7 +30,10 @@ const app = createApp({
       sharedSearches: [],
       displayedSuggestions: [],
       suggestionRotationInterval: null,
-      recentlyUsedSuggestionIds: [] // Track recently used suggestion IDs
+      recentlyUsedSuggestionIds: [], // Track recently used suggestion IDs
+      // New state for manual prompt-token input
+      isAddingManualToken: false,
+      manualTokenValue: ''
     };
   },
   
@@ -144,6 +147,35 @@ const app = createApp({
      */
     removeTerm(term) {
       this.selectedTerms = this.selectedTerms.filter(t => t !== term);
+    },
+
+    // Start manual token input mode
+    startManualTokenInput() {
+      this.isAddingManualToken = true;
+      this.manualTokenValue = '';
+      this.$nextTick(() => {
+        if (this.$refs.manualTokenInput) {
+          this.$refs.manualTokenInput.focus();
+        }
+      });
+    },
+
+    // Commit manual token on Enter or blur
+    commitManualToken() {
+      const value = this.manualTokenValue.trim();
+      if (value) {
+        if (!this.selectedTerms.includes(value)) {
+          this.selectedTerms.push(value);
+        }
+      }
+      this.manualTokenValue = '';
+      this.isAddingManualToken = false;
+    },
+
+    // Cancel manual token input on Escape
+    cancelManualToken() {
+      this.manualTokenValue = '';
+      this.isAddingManualToken = false;
     },
     
     toggleTheme() {

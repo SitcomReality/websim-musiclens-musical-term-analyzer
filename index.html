@@ -129,6 +129,26 @@
               <span class="token-label">{{ term }}</span>
               <span class="token-remove" aria-hidden="true">×</span>
             </span>
+            <!-- Manual token input/button -->
+            <button
+              v-if="!isAddingManualToken"
+              class="prompt-token prompt-token-add"
+              type="button"
+              @click="startManualTokenInput"
+            >
+              + add term
+            </button>
+            <input
+              v-else
+              ref="manualTokenInput"
+              class="prompt-token-input"
+              type="text"
+              v-model="manualTokenValue"
+              placeholder="type a term..."
+              @keydown.enter.prevent="commitManualToken"
+              @keydown.escape.prevent="cancelManualToken"
+              @blur="commitManualToken"
+            />
           </div>
           <button @click="copyPromptToClipboard" class="copy-button">{{ copyButtonText }}</button>
         </div>

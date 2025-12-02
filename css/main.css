@@ -313,6 +313,39 @@ button:disabled {
   background-color: rgba(98, 0, 234, 0.14);
 }
 
+/* New: “add term” token button */
+.prompt-token-add {
+  background-color: transparent;
+  border: 1px dashed rgba(98, 0, 234, 0.4);
+  color: var(--primary-color);
+  font-size: 0.85rem;
+  padding: 0.25rem 0.7rem;
+}
+
+.prompt-token-add:hover {
+  background-color: rgba(98, 0, 234, 0.06);
+  transform: none;
+}
+
+/* New: inline manual token input */
+.prompt-token-input {
+  min-width: 110px;
+  max-width: 200px;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(98, 0, 234, 0.5);
+  font-size: 0.9rem;
+  outline: none;
+  font-family: inherit;
+  color: var(--text-primary);
+  background-color: var(--card-color);
+}
+
+.prompt-token-input:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px rgba(98, 0, 234, 0.15);
+}
+
 .token-label {
   pointer-events: none;
 }
