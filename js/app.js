@@ -270,11 +270,31 @@ const app = createApp({
     
     async addToSharedSearches(searchItem) {
       try {
-        // Create a record in the shared collection
-        await room.collection('sharedSearches').create({
+        const collection = room.collection('sharedSearches');
+
+        // 1) Prevent exact-duplicate queries from being saved again
+        const existingWithSameQuery = collection
+          .filter({ query: searchItem.query })
+          .getList();
+
+        if (existingWithSameQuery && existingWithSameQuery.length > 0) {
+          return; // Do not save duplicates
+        }
+
+        // 2) Create a new shared search record
+        await collection.create({
           query: searchItem.query,
           refinedQuery: searchItem.refinedQuery
         });
+
+        // 3) Enforce a maximum of 100 shared searches by purging the oldest entries
+        let allSearches = collection.getList(); // newest to oldest
+        if (allSearches.length > 100) {
+          const excess = allSearches.slice(100); // entries beyond the 100 newest
+          excess.forEach((record) => {
+            collection.delete(record.id);
+          });
+        }
       } catch (error) {
         console.error('Error adding to shared searches:', error);
       }
@@ -284,9 +304,9 @@ const app = createApp({
       // Subscribe to shared searches
       room.collection('sharedSearches').subscribe((searches) => {
         // Sort by most recent first
-        this.sharedSearches = searches.sort((a, b) => 
-          new Date(b.created_at) - new Date(a.created_at)
-        ).slice(0, CONFIG.ui.maxSharedSearches);
+        this.sharedSearches = searches
+          .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+          .slice(0, CONFIG.ui.maxSharedSearches);
         
         // Initialize displayed suggestions if needed
         if (this.displayedSuggestions.length === 0 && this.sharedSearches.length > 0) {
