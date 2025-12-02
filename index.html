@@ -21,53 +21,6 @@
       <button @click="toggleDefinitionHistory" class="menu-button">{{ showDefinitionHistory ? 'Terms ✓' : 'Terms' }}</button>
     </div>
     
-    <div class="suggestion-panel">
-      <h4>Try searching for:</h4>
-      <div class="suggestions-container">
-        <div v-for="suggestion in displayedSuggestions" 
-             :key="suggestion.id"
-             :class="['suggestion-content', suggestion.animationState]"
-             :style="suggestion.style"
-             @click="useSuggestion(suggestion)">
-          {{ suggestion.query }}
-        </div>
-      </div>
-      <div class="suggestion-info">
-        From the community's recent searches
-      </div>
-    </div>
-    
-    <div class="history-panel" :class="{ hidden: !showHistory }">
-      <h3>
-        Search History
-        <button @click="clearHistory" class="clear-history" v-if="searchHistory.length > 0">Clear</button>
-      </h3>
-      <div v-if="searchHistory.length === 0" class="no-history">
-        No search history yet
-      </div>
-      <div v-for="(item, index) in searchHistory" :key="index" class="history-item" @click="useHistoryItem(item)">
-        <div class="history-query">{{ item.query }}</div>
-        <div class="history-refined" v-if="item.refinedQuery !== item.query">→ {{ item.refinedQuery }}</div>
-        <div class="history-commentary">{{ item.commentary }}</div>
-        <div class="history-timestamp">{{ item.timestamp }}</div>
-      </div>
-    </div>
-    
-    <div class="definition-history-panel" :class="{ hidden: !showDefinitionHistory }">
-      <h3>
-        Term Definition History
-        <button @click="clearDefinitionHistory" class="clear-history" v-if="definitionHistory.length > 0">Clear</button>
-      </h3>
-      <div v-if="definitionHistory.length === 0" class="no-history">
-        No definition history yet
-      </div>
-      <div v-for="(item, index) in definitionHistory" :key="index" class="definition-item" @click="useDefinitionItem(item)">
-        <div class="definition-term">{{ item.term }}</div>
-        <div class="definition-content" v-html="item.definition.substring(0, 100) + '...'"></div>
-        <div class="definition-timestamp">{{ item.timestamp }}</div>
-      </div>
-    </div>
-    
     <header>
       <h1>MusicLens</h1>
       <p class="tagline">Decode the musical characteristics of anything you can imagine</p>
@@ -152,6 +105,16 @@
           </div>
           <button @click="copyPromptToClipboard" class="copy-button">{{ copyButtonText }}</button>
         </div>
+      </section>
+
+      <section class="recent-shares-panel" v-if="sharedSearches.length > 0">
+        <h4>Community recent searches</h4>
+        <div class="recent-shares-container">
+          <div v-for="s in displayedSuggestions" :key="s.id" :class="['recent-share', s.animationState]" :style="s.style" @click="useSuggestion(s)">
+            {{ s.query }}
+          </div>
+        </div>
+        <div class="suggestion-info">From the community's recent searches</div>
       </section>
     </main>
 
