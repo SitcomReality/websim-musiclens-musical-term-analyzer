@@ -272,19 +272,22 @@ const app = createApp({
       try {
         const collection = room.collection('sharedSearches');
 
+        // Truncate the query to the first 100 characters for storage and duplicate checks
+        const truncatedQuery = (searchItem.query || '').slice(0, 100);
+
         // 1) Prevent exact-duplicate queries from being saved again
         const existingWithSameQuery = collection
-          .filter({ query: searchItem.query })
+          .filter({ query: truncatedQuery })
           .getList();
 
         if (existingWithSameQuery && existingWithSameQuery.length > 0) {
           return; // Do not save duplicates
         }
 
-        // 2) Create a new shared search record
+        // 2) Create a new shared search record (store truncated query)
         await collection.create({
-          query: searchItem.query,
-          refinedQuery: searchItem.refinedQuery
+          query: truncatedQuery,
+          refinedQuery: (searchItem.refinedQuery || '').slice(0, 100)
         });
 
         // 3) Enforce a maximum of 100 shared searches by purging the oldest entries
